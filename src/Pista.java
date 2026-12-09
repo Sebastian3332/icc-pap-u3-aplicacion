@@ -1,6 +1,8 @@
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Pista {
     public static final int LADO = 28;
@@ -10,11 +12,14 @@ public class Pista {
 
     private String ganador;
     private boolean iniciada;
+
     private int secuencia;
+    private final Set<HiloCorredor> procesos;
 
     public Pista(int meta) {
         this.meta = meta;
         this.corredores = new ArrayList<>();
+        this.procesos = new LinkedHashSet<>();
     }
 
     public synchronized void agregar(Corredor c) {
@@ -30,7 +35,9 @@ public class Pista {
         }
         iniciada = true;
         for (Corredor c : corredores) {
-            new HiloCorredor(this, c).start();
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            procesos.add(hilo);
+            hilo.start();
         }
     }
 
@@ -82,7 +89,26 @@ public class Pista {
         }
         if (clon != null) {
             corredores.add(clon);
-            new HiloCorredor(this, clon).start();
+            HiloCorredor hilo = new HiloCorredor(this, clon);
+            procesos.add(hilo);
+            hilo.start();
         }
+    }
+
+    public synchronized void reiniciar() {
+        ganador = null;
+        iniciada = false;
+        secuencia = 0;
+        corredores.clear();
+
+        for (HiloCorredor proceso : procesos) {
+            proceso.interrupt();
+        }
+        procesos.clear();
+
+        corredores.add(new Corredor("A", 0, Color.YELLOW));
+        corredores.add(new Corredor("B", 0, Color.BLACK));
+
+        iniciar();
     }
 }

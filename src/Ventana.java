@@ -14,50 +14,50 @@ public class Ventana extends JFrame {
 
     private final Pista pista;
     private final JPanel lienzo;
-    private final JLabel estado = new JLabel();
 
+    private final JLabel estado;
     private static final int IZQ = 65;
     private static final int ALTO = 55;
 
     public Ventana(Pista pista) {
         super("Carrera de Corredores");
         this.pista = pista;
-
+        estado = new JLabel();
         lienzo = new JPanel() {
+
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 dibujar(g, pista.vista());
             }
-        };
 
+        };
         lienzo.setBackground(Color.white);
-        lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, 300));
+        lienzo.setPreferredSize(new Dimension(IZQ + pista.meta + 65, 300));
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
         JPanel controles = new JPanel();
-
-        for(String name : new String[]{"A","B"}) {
-            JButton btnClonar = new JButton("Clonar" + name);
+        for (String name : new String[] { "A", "B" }) {
+            JButton btnClonar = new JButton();
             btnClonar.addActionListener(e -> {
                 pista.clonar(name);
+
             });
             controles.add(btnClonar);
+
         }
-
-
         controles.add(estado);
+
+        // Frame panel controles
         add(controles, BorderLayout.SOUTH);
 
         Timer refresco = new Timer(30, null);
+
         refresco.addActionListener(e -> {
             Pista.Vista vista = pista.vista();
-
             int altura = Math.max(300, 45 + vista.corredores().size() * ALTO);
-            if(lienzo.getPreferredSize().height != altura) {
-                lienzo.setPreferredSize(
-                    new Dimension(IZQ + pista.meta() + 65, altura)
-                );
+            if (lienzo.getPreferredSize().height != altura) {
+                lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, altura));
                 lienzo.revalidate();
             }
             lienzo.repaint();
@@ -70,10 +70,21 @@ public class Ventana extends JFrame {
             }
         });
         refresco.start();
+        JButton btnReiniciar = new JButton();
+        btnReiniciar.addActionListener(e -> {
+            pista.reiniciar();
+            estado.setText("en carrera");
+            refresco.restart();
+            lienzo.repaint();
 
+        });
+        controles.add(btnReiniciar);
+
+        
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
+
     }
 
     private void dibujar(Graphics g, Pista.Vista vista) {
@@ -98,6 +109,8 @@ public class Ventana extends JFrame {
             g.fillRect(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
 
             y += ALTO;
+
         }
+
     }
 }
