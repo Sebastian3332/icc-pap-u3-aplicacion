@@ -46,6 +46,10 @@ public class Pista {
         return ganador == null;
     }
 
+    public int meta() {
+        return meta;
+    }
+
     public synchronized long pausa(Corredor c) {
         return c.pausa();
     }
