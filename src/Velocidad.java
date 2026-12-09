@@ -1,3 +1,3 @@
-public class Velocidad {
-    
+public interface Velocidad {
+    long pausa();
 }

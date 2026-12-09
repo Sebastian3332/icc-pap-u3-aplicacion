@@ -111,4 +111,10 @@ public class Pista {
 
         iniciar();
     }
+
+    public synchronized void acelerar(String nombre) {
+        for(Corredor corredor : corredores) {
+            corredor.acelerar((ganador == null && corredor.nombre.equals(nombre)));
+        }
+    }
 }
