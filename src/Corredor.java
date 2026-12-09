@@ -1,14 +1,10 @@
-import java.util.concurrent.ThreadLocalRandom;
 import java.awt.Color;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Corredor {
-
-    
-
     final String nombre;
     int x;
     final Color color;
-    
 
     public Corredor(String nombre, int x, Color color) {
         this.nombre = nombre;
@@ -22,7 +18,9 @@ public class Corredor {
 
     public int pausa() {
         return ThreadLocalRandom.current().nextInt(60, 160);
-
     }
 
+    public Corredor copiar(String name) {
+        return new Corredor(name, this.x, this.color);
+    }
 }
