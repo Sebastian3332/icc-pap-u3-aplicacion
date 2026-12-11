@@ -61,7 +61,7 @@ public class Pista {
         return c.pausa();
     }
 
-    public record Estado(String nombre, int x, Color color) {
+    public record Estado(String nombre, int x, Color color, Corredor.Forma forma) {
     }
 
     public record Vista(List<Estado> corredores, String ganador) {
@@ -70,7 +70,7 @@ public class Pista {
     public synchronized Vista vista() {
         return new Vista(
             corredores.stream()
-                .map(c -> new Estado(c.nombre, c.x, c.color))
+                .map(c -> new Estado(c.nombre, c.x, c.color, c.getForma()))
                 .toList(),
             ganador
         );
@@ -106,15 +106,37 @@ public class Pista {
         }
         procesos.clear();
 
-        corredores.add(new Corredor("A", 0, Color.YELLOW));
-        corredores.add(new Corredor("B", 0, Color.BLACK));
+        corredores.add(new Corredor("A", 0, Color.RED));
+        corredores.add(new Corredor("B", 0, Color.GREEN));
 
         iniciar();
     }
 
     public synchronized void acelerar(String nombre) {
-        for(Corredor corredor : corredores) {
-            corredor.acelerar((ganador == null && corredor.nombre.equals(nombre)));
+        for (Corredor corredor : corredores) {
+            corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
+        }
+    }
+
+    // v4.0.2: disminuye velocidad del corredor indicado (o restablece si nombre es null)
+    public synchronized void disminuirVelocidad(String nombre, long factor) {
+        for (Corredor corredor : corredores) {
+            corredor.disminuirVelocidad(ganador == null && corredor.nombre.equals(nombre), factor);
+        }
+    }
+
+    // v4.0.1: alterna la forma del corredor indicado o de todos si nombre es null
+    public synchronized void cambiarForma(String nombre) {
+        for (Corredor corredor : corredores) {
+            if (nombre == null || corredor.nombre.equals(nombre)) {
+                corredor.alternarForma();
+            }
+        }
+    }
+
+    public synchronized void normalizarTodos() {
+        for (Corredor corredor : corredores) {
+            corredor.restaurarNormal();
         }
     }
 }
