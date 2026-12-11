@@ -1,5 +1,3 @@
-import java.util.concurrent.ThreadLocalRandom;
-
 public class VelocidadRapida implements Velocidad {
     private final Velocidad base;
 
@@ -9,7 +7,6 @@ public class VelocidadRapida implements Velocidad {
 
     @Override
     public long pausa() {
-        return Math.max(1, base.pausa() / 3);
+        return Math.max(1L, base.pausa() / 3);
     }
-
 }
